@@ -601,6 +601,16 @@ void RATGDOComponent::cancel_door_state_expiry()
     this->cancel_timeout(TIMEOUT_DOOR_STATE_EXPIRY);
 }
 
+void RATGDOComponent::record_decode_success()
+{
+    this->decode_success_count = *this->decode_success_count + 1;
+}
+
+void RATGDOComponent::record_decode_error()
+{
+    this->decode_error_count = *this->decode_error_count + 1;
+}
+
 void RATGDOComponent::door_open()
 {
     if (*this->door_state == DoorState::OPENING) {

@@ -110,6 +110,8 @@ public:
     single_observable<uint8_t> paired_keypads { PAIRED_DEVICES_UNKNOWN };
     single_observable<uint8_t> paired_wall_controls { PAIRED_DEVICES_UNKNOWN };
     single_observable<uint8_t> paired_accessories { PAIRED_DEVICES_UNKNOWN };
+    single_observable<uint32_t> decode_success_count { 0 };
+    single_observable<uint32_t> decode_error_count { 0 };
 
     observable<DoorState, RATGDO_MAX_DOOR_STATE_SUBSCRIBERS> door_state { DoorState::UNKNOWN };
     observable<float, RATGDO_MAX_DOOR_STATE_SUBSCRIBERS> door_position { DOOR_POSITION_UNKNOWN };
@@ -237,6 +239,8 @@ public:
     void query_status();
     void query_openings();
     void sync();
+    void record_decode_success();
+    void record_decode_error();
 
     using Component::set_timeout;
 
@@ -305,6 +309,10 @@ public:
     void subscribe_paired_wall_controls(F&& f);
     template <typename F>
     void subscribe_paired_accessories(F&& f);
+    template <typename F>
+    void subscribe_decode_success_count(F&& f);
+    template <typename F>
+    void subscribe_decode_error_count(F&& f);
     template <typename F>
     void subscribe_door_state(F&& f);
     template <typename F>
@@ -437,6 +445,8 @@ namespace scheduler_ids {
         DEFER_PAIRED_KEYPADS,
         DEFER_PAIRED_WALL_CONTROLS,
         DEFER_PAIRED_ACCESSORIES,
+        DEFER_DECODE_SUCCESS_COUNT,
+        DEFER_DECODE_ERROR_COUNT,
         DEFER_LIGHT_STATE,
         DEFER_LOCK_STATE,
         DEFER_OBSTRUCTION_STATE,
@@ -550,6 +560,22 @@ void RATGDOComponent::subscribe_paired_accessories(F&& f)
 {
     this->paired_accessories.subscribe([this, f](uint8_t state) {
         defer(scheduler_ids::DEFER_PAIRED_ACCESSORIES, [f, state] { f(state); });
+    });
+}
+
+template <typename F>
+void RATGDOComponent::subscribe_decode_success_count(F&& f)
+{
+    this->decode_success_count.subscribe([this, f](uint32_t state) {
+        defer(scheduler_ids::DEFER_DECODE_SUCCESS_COUNT, [f, state] { f(state); });
+    });
+}
+
+template <typename F>
+void RATGDOComponent::subscribe_decode_error_count(F&& f)
+{
+    this->decode_error_count.subscribe([this, f](uint32_t state) {
+        defer(scheduler_ids::DEFER_DECODE_ERROR_COUNT, [f, state] { f(state); });
     });
 }
 

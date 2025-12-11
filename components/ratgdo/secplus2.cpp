@@ -338,7 +338,7 @@ namespace secplus2 {
         int err = decode_wireline(packet, &rolling, &fixed, &data);
         if (err < 0) {
             ESP_LOGW(TAG, "Decode failed (parity error or invalid frame)");
-            return { };
+            return Command { CommandType::UNKNOWN, 0, 0, 0 };
         }
 
         uint16_t cmd = ((fixed >> 24) & 0xf00) | (data & 0xff);
@@ -364,6 +364,12 @@ namespace secplus2 {
     void Secplus2::handle_command(const Command& cmd)
     {
         ESP_LOG1(TAG, "Handle command: %s", LOG_STR_ARG(CommandType_to_string(cmd.type)));
+
+        if (cmd.type == CommandType::UNKNOWN) {
+            this->ratgdo_->record_decode_error();
+        } else {
+            this->ratgdo_->record_decode_success();
+        }
 
         if (cmd.type == CommandType::STATUS) {
 
